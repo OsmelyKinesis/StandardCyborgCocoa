@@ -36,6 +36,23 @@ void SetAVCameraCalibrationFocalLengthScaleFactor(float factor)
     gFocalLengthScaleFactor.store(factor);
 }
 
+// Apple documents lensDistortionLookupTable as mapping a point of the undistorted image to where the lens puts it, and
+// inverseLensDistortionLookupTable the other way. The depth kernels unproject a depth pixel (where the lens put the
+// point) through the first table and project points into an image through the second, so each adds the distortion
+// where it should take it out and the other way round. With this set, the two tables are swapped when a camera is
+// built from a calibration: unprojecting then takes the distortion out and projecting puts it in.
+static std::atomic<bool> gRemovesLensDistortion { false };
+
+bool AVCameraCalibrationRemovesLensDistortion(void)
+{
+    return gRemovesLensDistortion.load();
+}
+
+void SetAVCameraCalibrationRemovesLensDistortion(bool removes)
+{
+    gRemovesLensDistortion.store(removes);
+}
+
 sc3d::PerspectiveCamera PerspectiveCameraFromAVCameraCalibrationData(AVCameraCalibrationData *calibrationData, size_t pixelsWide, size_t pixelsHigh)
 {
     NSData *lensDistortionLookupTableData = calibrationData.lensDistortionLookupTable;
@@ -90,8 +107,13 @@ sc3d::PerspectiveCamera PerspectiveCameraFromAVCameraCalibrationData(AVCameraCal
     camera.setNominalIntrinsicMatrix(toMat3x3(calibrationData.intrinsicMatrix));
     camera.setIntrinsicMatrixReferenceSize(math::Vec2(calibrationData.intrinsicMatrixReferenceDimensions.width,
                                                            calibrationData.intrinsicMatrixReferenceDimensions.height));
-    camera.setLensDistortionLookupTable(lensDistortionTable);
-    camera.setInverseLensDistortionLookupTable(inverseLensDistortionTable);
+    if (gRemovesLensDistortion.load() && !inverseLensDistortionTable.empty()) {
+        camera.setLensDistortionLookupTable(inverseLensDistortionTable);
+        camera.setInverseLensDistortionLookupTable(lensDistortionTable);
+    } else {
+        camera.setLensDistortionLookupTable(lensDistortionTable);
+        camera.setInverseLensDistortionLookupTable(inverseLensDistortionTable);
+    }
     camera.setLegacyImageSize({(int)pixelsWide, (int)pixelsHigh});
     
     return camera;

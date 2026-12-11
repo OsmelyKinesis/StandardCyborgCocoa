@@ -131,6 +131,16 @@ NS_ASSUME_NONNULL_BEGIN
     SetAVCameraCalibrationFocalLengthScaleFactor(focalLengthScaleFactor);
 }
 
++ (BOOL)removesLensDistortion
+{
+    return AVCameraCalibrationRemovesLensDistortion();
+}
+
++ (void)setRemovesLensDistortion:(BOOL)removesLensDistortion
+{
+    SetAVCameraCalibrationRemovesLensDistortion(removesLensDistortion);
+}
+
 - (instancetype)initWithDevice:(id<MTLDevice>)device
                   commandQueue:(id<MTLCommandQueue>)commandQueue
                 maxThreadCount:(int)maxThreadCount

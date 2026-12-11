@@ -64,6 +64,13 @@ typedef struct {
     correction; 1.0 uses the calibration as Apple gives it. Set it before a scan starts. */
 @property (class, nonatomic) float focalLengthScaleFactor;
 
+/** Apple's lensDistortionLookupTable maps an undistorted point to where the lens puts it; the depth kernels apply it
+    to depth pixels as they unproject them (adding the distortion again) and the inverse table to points they project.
+    When YES, cameras built from a calibration swap the two tables, so depth is unprojected with the distortion taken
+    out and points are projected with it put in, as Apple documents. For every manager; defaults to NO, StandardCyborg
+    as it was. Set it before a scan starts. */
+@property (class, nonatomic) BOOL removesLensDistortion;
+
 /** The camera calibration data used by the most recently passed depth frame. */
 @property (nonatomic, readonly) AVCameraCalibrationData *latestCameraCalibrationData;
 @property (nonatomic, readonly) NSInteger latestCameraCalibrationFrameWidth;

@@ -17,4 +17,9 @@ extern standard_cyborg::sc3d::PerspectiveCamera PerspectiveCameraFromAVCameraCal
 extern float AVCameraCalibrationFocalLengthScaleFactor(void);
 extern void SetAVCameraCalibrationFocalLengthScaleFactor(float factor);
 
+/** Whether PerspectiveCameraFromAVCameraCalibrationData swaps the calibration's two lens tables, so depth is
+    unprojected with the distortion taken out and points are projected with it put in (default false) */
+extern bool AVCameraCalibrationRemovesLensDistortion(void);
+extern void SetAVCameraCalibrationRemovesLensDistortion(bool removes);
+
 #endif
